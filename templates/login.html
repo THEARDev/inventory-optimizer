@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Dukaan ka Maal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="auth-shell">
+        <!-- LEFT: Brand Showcase with 3D Floating Objects -->
+        <aside class="brand-side">
+            <div class="grid-overlay"></div>
+            <div class="glow glow-peach"></div>
+            <div class="glow glow-lavender"></div>
+            <div class="glow glow-blue"></div>
+
+            <!-- 3D Floating Objects -->
+            <div class="float-3d cube-1">
+                <div class="cube-face front">📦</div>
+                <div class="cube-face back">📦</div>
+                <div class="cube-face right">📦</div>
+                <div class="cube-face left">📦</div>
+                <div class="cube-face top">📦</div>
+                <div class="cube-face bottom">📦</div>
+            </div>
+
+            <div class="float-3d sphere sphere-1"></div>
+            <div class="float-3d sphere sphere-2"></div>
+            <div class="float-3d sphere sphere-3"></div>
+
+            <div class="float-3d ring ring-1"></div>
+            <div class="float-3d ring ring-2"></div>
+
+            <div class="float-3d emoji-float emoji-1">🧾</div>
+            <div class="float-3d emoji-float emoji-2">💰</div>
+            <div class="float-3d emoji-float emoji-3">📊</div>
+            <div class="float-3d emoji-float emoji-4">🛒</div>
+
+            <div class="brand-top anim-fade" style="animation-delay: 0.05s;">
+                <div class="brand-mark">📦</div>
+                <span class="brand-name">Dukaan ka Maal</span>
+                <span class="brand-tag">Maths in Motion</span>
+            </div>
+
+            <div class="brand-hero anim-fade" style="animation-delay: 0.15s;">
+                <h2>Stop guessing.<br>Order with math.</h2>
+                <p>Sales, calendar, and weather — all combined to tell you exactly how much stock to order today.</p>
+            </div>
+
+            <div class="preview-board anim-fade" style="animation-delay: 0.25s;">
+                <div class="pb-head">
+                    <div class="pb-dots"><span></span><span></span><span></span></div>
+                    <span class="pb-title">Today's Order</span>
+                    <span class="pb-live"><span class="live-dot"></span> LIVE</span>
+                </div>
+
+                <div class="pb-cards">
+                    <div class="pb-card pb-1">
+                        <span class="pb-ico">🛒</span>
+                        <div class="pb-info">
+                            <span class="pb-name">Atta 10kg</span>
+                            <span class="pb-note">Sunday + Rain boost</span>
+                        </div>
+                        <strong class="pb-num" data-target="115" data-suffix=" kg">0 kg</strong>
+                    </div>
+                    <div class="pb-card pb-2">
+                        <span class="pb-ico">🍦</span>
+                        <div class="pb-info">
+                            <span class="pb-name">Ice Cream</span>
+                            <span class="pb-note">Lower in rain</span>
+                        </div>
+                        <strong class="pb-num" data-target="9" data-suffix=" L">0 L</strong>
+                    </div>
+                    <div class="pb-card pb-3">
+                        <span class="pb-ico">🛢️</span>
+                        <div class="pb-info">
+                            <span class="pb-name">Mustard Oil</span>
+                            <span class="pb-note">Festival in 3 days</span>
+                        </div>
+                        <strong class="pb-num" data-target="40" data-suffix=" L">0 L</strong>
+                    </div>
+                </div>
+
+                <div class="pb-bar">
+                    <span class="pb-bar-label">Forecast accuracy</span>
+                    <div class="pb-track"><div class="pb-fill" id="pbFill"></div></div>
+                    <span class="pb-bar-val" id="pbVal">0%</span>
+                </div>
+            </div>
+
+            <div class="brand-foot anim-fade" style="animation-delay: 0.4s;">
+                <span class="foot-chip">⚡ Live Weather</span>
+                <span class="foot-chip">📅 Festival Calendar</span>
+                <span class="foot-chip">📈 Smart Forecast</span>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Auth Form -->
+        <main class="form-side">
+            <div class="form-card anim-slide-right">
+                <div class="form-head">
+                    <span class="form-badge">✨ Smart Inventory</span>
+                    <h1 id="formTitle">Welcome back</h1>
+                    <p id="formSub">Log in to open your store dashboard</p>
+                </div>
+
+                <div class="tab-switch">
+                    <button id="tabLogin" class="tab active">Login</button>
+                    <button id="tabRegister" class="tab">Create Store</button>
+                    <span class="tab-slider" id="tabSlider"></span>
+                </div>
+
+                <!-- LOGIN FORM (only username + password) -->
+                <form id="loginForm" class="auth-form">
+                    <div class="field">
+                        <label>Username</label>
+                        <div class="input-wrap">
+                            <span class="inp-ico">👤</span>
+                            <input type="text" id="loginUser" placeholder="rahul_kirana" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Password</label>
+                        <div class="input-wrap">
+                            <span class="inp-ico">🔒</span>
+                            <input type="password" id="loginPass" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div id="loginError" class="err"></div>
+                    <button type="submit" class="btn">Login →</button>
+                </form>
+
+                <!-- REGISTER FORM (full details) -->
+                <form id="registerForm" class="auth-form hidden">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label>Full Name</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">👤</span>
+                                <input type="text" id="regName" placeholder="Rahul Sharma" required>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Username</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">🔑</span>
+                                <input type="text" id="regUser" placeholder="rahul_kirana" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label>Password</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">🔒</span>
+                                <input type="password" id="regPass" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Date of Birth</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">🎂</span>
+                                <input type="date" id="regDob" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Shop Name</label>
+                        <div class="input-wrap">
+                            <span class="inp-ico">🏪</span>
+                            <input type="text" id="regStoreName" placeholder="Sharma Kirana Store">
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label>Email</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">📧</span>
+                                <input type="email" id="regEmail" placeholder="rahul@email.com">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Phone Number</label>
+                            <div class="input-wrap">
+                                <span class="inp-ico">📞</span>
+                                <input type="tel" id="regPhone" placeholder="9876543210">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Business Type</label>
+                        <div class="input-wrap">
+                            <span class="inp-ico">🏢</span>
+                            <select id="regBusiness">
+                                <option value="kirana">Kirana / Grocery Store</option>
+                                <option value="medical">Medical / Pharmacy</option>
+                                <option value="bakery">Bakery / Food Store</option>
+                                <option value="electronics">Electronics / Mobile Shop</option>
+                                <option value="clothing">Clothing / Garments</option>
+                                <option value="stationery">Stationery / Book Store</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>City</label>
+                        <div class="input-wrap">
+                            <span class="inp-ico">📍</span>
+                            <select id="regCity">
+                                <option value="delhi">Delhi</option>
+                                <option value="mumbai">Mumbai</option>
+                                <option value="kolkata">Kolkata</option>
+                                <option value="chennai">Chennai</option>
+                                <option value="bangalore">Bangalore</option>
+                                <option value="hyderabad">Hyderabad</option>
+                                <option value="jaipur">Jaipur</option>
+                                <option value="lucknow">Lucknow</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="regError" class="err"></div>
+                    <button type="submit" class="btn">Create Store →</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

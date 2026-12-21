@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Dukaan ka Maal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dash-wrapper">
+        <!-- ===== TOPBAR ===== -->
+        <header class="topbar">
+            <div class="tb-left">
+                <div class="tb-ico">📦</div>
+                <div class="tb-titles">
+                    <h1 id="storeName">Loading...</h1>
+                    <p>Manage products · Create bills · Track orders</p>
+                </div>
+            </div>
+            <div class="tb-right">
+                <div class="context-chips">
+                    <span class="ctx-chip" id="calChip">📅 —</span>
+                    <span class="ctx-chip" id="weatherChip">🌤️ —</span>
+                </div>
+                <span class="user-tag">👤 <span id="navUsername">—</span></span>
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <!-- ===== TABS ===== -->
+        <nav class="tabs-bar">
+            <button class="tab-btn active" data-tab="inventory">
+                <span class="tab-ico">📦</span><span>My Inventory</span>
+            </button>
+            <button class="tab-btn" data-tab="pos">
+                <span class="tab-ico">🧾</span><span>Bill / POS</span>
+            </button>
+            <button class="tab-btn" data-tab="sales">
+                <span class="tab-ico">📝</span><span>Daily Sales</span>
+            </button>
+            <button class="tab-btn" data-tab="orders">
+                <span class="tab-ico">🤖</span><span>Order Forecast</span>
+            </button>
+            <button class="tab-btn" data-tab="analytics">
+                <span class="tab-ico">📊</span><span>Product Analytics</span>
+            </button>
+        </nav>
+
+        <!-- ================= INVENTORY TAB ================= -->
+        <section id="tab-inventory" class="tab-panel active">
+            <div class="panel-grid">
+                <div class="card add-card">
+                    <div class="card-head">
+                        <h3>➕ Add New Product</h3>
+                        <span class="badge-soft">Quick Add</span>
+                    </div>
+
+                    <!-- Quick Catalog -->
+                    <div class="catalog-section">
+                        <div class="catalog-head">
+                            <span class="catalog-title">⚡ Quick Catalog</span>
+                            <span class="catalog-hint">Click any item to add</span>
+                        </div>
+                        <input type="text" id="catalogSearch" class="catalog-search" placeholder="🔍 Search in catalog...">
+                        <div id="catalogList" class="catalog-list"></div>
+                    </div>
+
+                    <div class="divider-row">
+                        <span>OR add manually</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-field full">
+                            <label>Product Name</label>
+                            <input type="text" id="newName" placeholder="e.g. Atta 10kg">
+                        </div>
+                        <div class="form-field">
+                            <label>Unit</label>
+                            <input type="text" id="newUnit" placeholder="kg / bags" value="units">
+                        </div>
+                        <div class="form-field">
+                            <label>Price (₹)</label>
+                            <input type="number" id="newPrice" placeholder="0" value="0">
+                        </div>
+                        <div class="form-field full">
+                            <label>Current Stock</label>
+                            <input type="number" id="newStock" placeholder="0" value="0">
+                        </div>
+                        <div class="form-field full">
+                            <label>Weather Sensitivity</label>
+                            <select id="newWeather">
+                                <option value="none">No weather effect</option>
+                                <option value="rain">Sells more in rain 🌧️</option>
+                                <option value="hot">Sells more in heat 🔥</option>
+                                <option value="cold">Sells more in cold ❄️</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="saveProductBtn" class="primary-btn">Add Product</button>
+                    </div>
+                </div>
+
+                <div class="card list-card">
+                    <div class="card-head">
+                        <h3>My Products</h3>
+                        <span class="badge-soft" id="productCount">0 products</span>
+                    </div>
+                    <div id="inventoryList" class="inventory-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= POS TAB ================= -->
+        <section id="tab-pos" class="tab-panel">
+            <div class="pos-grid">
+                <!-- LEFT -->
+                <div class="card pos-left">
+                    <div class="card-head">
+                        <h3>🧾 Create New Bill</h3>
+                        <span class="badge-soft" id="billCount">0 bills</span>
+                    </div>
+
+                    <div class="pos-field">
+                        <label>Customer Name</label>
+                        <input type="text" id="billCustomer" class="pos-input" placeholder="Walk-in Customer">
+                    </div>
+
+                    <div class="pos-field">
+                        <label>Select Item</label>
+                        <div class="pos-item-row">
+                            <select id="posItemSelect" class="pos-select"></select>
+                            <input type="number" id="posQty" class="pos-qty" placeholder="Qty" value="1" min="0.5" step="0.5">
+                            <button id="posAddBtn" class="primary-btn pos-add">+ Add</button>
+                        </div>
+                    </div>
+
+                    <div class="quick-products" id="quickProducts"></div>
+
+                    <div class="bill-items-list" id="billItemsList"></div>
+
+                    <!-- Discount -->
+                    <div class="discount-row">
+                        <label>Discount (%)</label>
+                        <div class="discount-input-wrap">
+                            <input type="number" id="billDiscount" class="pos-discount" placeholder="0" value="0" min="0" max="100" step="1">
+                            <span>%</span>
+                        </div>
+                    </div>
+
+                    <div class="bill-total-row">
+                        <div class="total-breakdown">
+                            <span class="sub-label">Subtotal</span>
+                            <span class="sub-val" id="billSubtotal">₹0</span>
+                        </div>
+                        <div class="total-breakdown discount-line" id="discountLine" style="display:none;">
+                            <span class="sub-label">Discount <span id="discountPct">0%</span></span>
+                            <span class="sub-val discount-val" id="billDiscountAmt">-₹0</span>
+                        </div>
+                        <div class="total-final">
+                            <span>Total</span>
+                            <strong id="billTotal">₹0</strong>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="posSaveBtn" class="primary-btn" style="flex:1;">💾 Save & Print Bill</button>
+                        <button id="posClearBtn" class="ghost-btn">Clear</button>
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="pos-right">
+                    <div class="card revenue-card">
+                        <div class="card-head">
+                            <h3>📈 Daily Revenue Forecast</h3>
+                        </div>
+                        <div class="metric-row">
+                            <div class="m-card">
+                                <span>7-day Average</span>
+                                <strong id="revAvg">—</strong>
+                            </div>
+                            <div class="m-card highlight">
+                                <span>Predicted Today</span>
+                                <strong id="revPred">—</strong>
+                            </div>
+                            <div class="m-card">
+                                <span>Total Revenue</span>
+                                <strong id="revTotal">—</strong>
+                            </div>
+                            <div class="m-card">
+                                <span>Total Bills</span>
+                                <strong id="revBills">0</strong>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card product-rev-card">
+                        <div class="card-head">
+                            <h3>💰 Product-wise Revenue</h3>
+                        </div>
+                        <div id="productRevenueList" class="product-rev-list"></div>
+                    </div>
+
+                    <div class="card bill-preview-card">
+                        <div class="card-head">
+                            <h3>👁️ Live Receipt Preview</h3>
+                            <span class="badge-soft">Receipt</span>
+                        </div>
+                        <div class="bill-preview" id="billPreview">
+                            <div class="bp-empty">
+                                <div class="bp-empty-ico">🧾</div>
+                                <p>Add items — receipt will appear here.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-card">
+                        <div class="card-head">
+                            <h3>📜 Recent Bills</h3>
+                        </div>
+                        <div id="recentBills" class="recent-bills"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SALES TAB ================= -->
+        <section id="tab-sales" class="tab-panel">
+            <div class="card">
+                <div class="card-head">
+                    <h3>📝 Manual Daily Sales Entry</h3>
+                    <input type="date" id="saleDate" class="date-input">
+                </div>
+                <p class="hint-text">Enter daily sales quantity for each product. (Auto-updates from Bills/POS too.)</p>
+                <div id="dailySalesList" class="daily-sales-list"></div>
+                <div class="form-actions">
+                    <button id="saveDailySalesBtn" class="primary-btn">💾 Save Daily Sales</button>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div class="card-head">
+                    <h3>📊 Last 7 Days Sales</h3>
+                    <select id="historyProductSelect" class="select-input"></select>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="salesHistoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ORDERS TAB ================= -->
+        <section id="tab-orders" class="tab-panel">
+            <div class="card">
+                <div class="card-head">
+                    <h3>🤖 Today's Recommended Order</h3>
+                    <div class="buffer-pills">
+                        <button class="bp" data-buffer="low">Low Buffer</button>
+                        <button class="bp active" data-buffer="balanced">Balanced</button>
+                        <button class="bp" data-buffer="high">High Buffer</button>
+                    </div>
+                </div>
+                <div id="ordersList" class="orders-list"></div>
+            </div>
+        </section>
+
+        <!-- ================= ANALYTICS TAB ================= -->
+        <section id="tab-analytics" class="tab-panel">
+            <div class="analytics-grid">
+                <div class="card analytics-summary">
+                    <div class="card-head">
+                        <h3>📊 Product Performance Overview</h3>
+                    </div>
+                    <div class="metric-row">
+                        <div class="m-card">
+                            <span>Total Products</span>
+                            <strong id="anaTotalProducts">—</strong>
+                        </div>
+                        <div class="m-card">
+                            <span>Total Items Sold</span>
+                            <strong id="anaItemsSold">—</strong>
+                        </div>
+                        <div class="m-card">
+                            <span>Total Revenue</span>
+                            <strong id="anaRevenue">—</strong>
+                        </div>
+                        <div class="m-card highlight">
+                            <span>Discounts Given</span>
+                            <strong id="anaDiscount">—</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card analytics-list-card">
+                    <div class="card-head">
+                        <h3>🔥 Top Selling Products</h3>
+                    </div>
+                    <div id="analyticsProducts" class="analytics-products"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== Chatbot ===== -->
+    <button id="chatToggle" class="chat-toggle" title="AI Assistant">
+        <span class="chat-toggle-icon">🤖</span>
+        <span class="chat-toggle-pulse"></span>
+    </button>
+
+    <div id="chatPanel" class="chat-panel hidden">
+        <div class="chat-head">
+            <div class="chat-head-left">
+                <div class="chat-avatar">
+                    <span>🤖</span>
+                    <span class="chat-online-dot"></span>
+                </div>
+                <div>
+                    <strong>Dukaan AI Assistant</strong>
+                    <span class="chat-status">Powered by Groq AI</span>
+                </div>
+            </div>
+            <button id="chatClose" class="chat-close">✕</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="chat-msg bot">
+                Namaste! 🙏 I'm your AI assistant. Ask me — "How much to order today?" or "Check my stock"
+            </div>
+        </div>
+
+        <div class="chat-quick">
+            <button class="quick-chip" data-q="how much to order today">📦 Order today</button>
+            <button class="quick-chip" data-q="check my stock">📊 My stock</button>
+            <button class="quick-chip" data-q="what is the weather">🌤️ Weather</button>
+            <button class="quick-chip" data-q="help">💡 Help</button>
+        </div>
+
+        <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type your question..." autocomplete="off">
+            <button type="submit" class="chat-send">➤</button>
+        </form>
+    </div>
+
+    <!-- Print Modal -->
+    <div id="printModal" class="print-modal hidden">
+        <div class="print-card">
+            <div class="print-head">
+                <h2 id="printShopName">—</h2>
+                <p>Bill Receipt</p>
+            </div>
+            <div class="print-meta">
+                <span><strong>Customer:</strong> <span id="printCustomer">—</span></span>
+                <span><strong>Date:</strong> <span id="printDate">—</span></span>
+            </div>
+            <table class="print-table">
+                <thead>
+                    <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                </thead>
+                <tbody id="printBody"></tbody>
+            </table>
+            <div class="print-summary" id="printSummary">
+                <div class="print-subrow"><span>Subtotal</span><span id="printSubtotal">₹0</span></div>
+                <div class="print-subrow discount" id="printDiscountRow" style="display:none;">
+                    <span>Discount (<span id="printDiscountPct">0%</span>)</span>
+                    <span id="printDiscountAmt">-₹0</span>
+                </div>
+            </div>
+            <div class="print-total">
+                <span>Total</span>
+                <strong id="printTotal">₹0</strong>
+            </div>
+            <div class="print-actions">
+                <button id="printBtn" class="primary-btn">🖨️ Print</button>
+                <button id="printClose" class="ghost-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
